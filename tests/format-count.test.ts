@@ -6,7 +6,7 @@ import {
   formatFull,
   SUFFIX_STYLE,
   type SuffixStyle,
-} from "../src/lib/format-count.ts";
+} from "../lib/format-count.ts";
 
 /* ------------------------------------------------------------------------ */
 /* Required boundaries                                                       */

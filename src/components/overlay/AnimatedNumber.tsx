@@ -69,7 +69,7 @@ export default function AnimatedNumber({ value, format, className }: AnimatedNum
       fitNow();
       return;
     }
-    cancelAnimationFrame(frameRef.current);
+    if (typeof cancelAnimationFrame !== "undefined") cancelAnimationFrame(frameRef.current);
     frameRef.current = requestAnimationFrame(fitNow);
   }, [fitNow]);
 
@@ -94,7 +94,12 @@ export default function AnimatedNumber({ value, format, className }: AnimatedNum
   }, [scheduleFit, value]);
 
   // Cancel any pending frame on unmount.
-  useEffect(() => () => cancelAnimationFrame(frameRef.current), []);
+  useEffect(
+    () => () => {
+      if (frameRef.current && typeof cancelAnimationFrame !== "undefined") cancelAnimationFrame(frameRef.current);
+    },
+    [],
+  );
 
   if (value === null) {
     return <span className={`num-display opacity-40 ${className ?? ""}`}>—</span>;
