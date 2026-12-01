@@ -54,6 +54,12 @@ export default function HomePage() {
             </div>
             <div className="flex shrink-0 gap-2">
               <Link
+                href="/admin"
+                className="rounded border border-[var(--border-gold-dim)] px-3 py-2 text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--panel-inset)]"
+              >
+                Admin
+              </Link>
+              <Link
                 href={r.href}
                 className="rounded border border-[var(--border-gold-dim)] px-3 py-2 text-sm font-semibold text-[var(--accent-soft)] transition-colors hover:bg-[var(--panel-inset)]"
               >
