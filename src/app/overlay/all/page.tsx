@@ -1,49 +1,25 @@
-"use client";
+import CombinedOverlay from "@/components/overlay/CombinedOverlay";
+import { getOverlaySettings } from "@/lib/overlay-settings";
 
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import OverlayShell from "@/components/overlay/OverlayShell";
-import StatsBar from "@/components/overlay/StatsBar";
-import ChatFrame from "@/components/overlay/ChatFrame";
-import { useStats } from "@/hooks/useStats";
-import { useChat } from "@/hooks/useChat";
+export const dynamic = "force-dynamic";
 
-/**
- * Single-source overlay: stats bar across the top, chat frame anchored to
- * the bottom-left. Designed against a 1920x1080 OBS Browser Source.
- */
-function CombinedOverlay() {
-  const params = useSearchParams();
-  const max = Number(params.get("max") ?? "12") || 12;
-  const size = Number(params.get("size") ?? "28") || 28;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-  const { stats, isOnline: statsOnline } = useStats();
-  const { messages, isOnline: chatOnline } = useChat(Math.max(1, max));
-
-  return (
-    <OverlayShell theme={params.get("theme")} scale={params.get("scale")}>
-      <div className="relative h-full w-full">
-        <div className="absolute inset-x-4 top-3">
-          <StatsBar
-            likes={stats?.likes ?? null}
-            viewers={stats?.viewers ?? null}
-            subs={stats?.subs ?? null}
-            isOnline={statsOnline}
-            size={size}
-          />
-        </div>
-        <div className="absolute bottom-3 left-4 h-[420px] w-[360px]">
-          <ChatFrame messages={messages} isOnline={chatOnline} />
-        </div>
-      </div>
-    </OverlayShell>
-  );
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
 }
 
-export default function OverlayAllPage() {
+export default async function OverlayAllPage({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const settings = await getOverlaySettings();
+
   return (
-    <Suspense fallback={null}>
-      <CombinedOverlay />
-    </Suspense>
+    <CombinedOverlay
+      theme={first(sp.theme) ?? settings.theme ?? "amethyst"}
+      scale={Number(first(sp.scale) ?? settings.scale ?? 1) || 1}
+      max={Number(first(sp.max) ?? settings.max ?? 12) || 12}
+      size={Number(first(sp.size) ?? settings.size ?? 28) || 28}
+      overlayKey={first(sp.key)}
+    />
   );
 }

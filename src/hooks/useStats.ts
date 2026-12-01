@@ -15,7 +15,7 @@ interface UseStatsResult {
  * Polls /api/stats. On failure the last known snapshot is kept so the
  * overlay never goes blank or crashes mid-stream.
  */
-export function useStats(): UseStatsResult {
+export function useStats(overlayKey?: string): UseStatsResult {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState(true);
@@ -26,7 +26,8 @@ export function useStats(): UseStatsResult {
 
     async function tick() {
       try {
-        const res = await fetch("/api/stats", { cache: "no-store" });
+        const url = overlayKey ? `/api/stats?key=${encodeURIComponent(overlayKey)}` : "/api/stats";
+        const res = await fetch(url, { cache: "no-store" });
         const body = (await res.json()) as StatsResponse;
         if (cancelled) return;
         if (!res.ok || body.error) {
@@ -52,7 +53,7 @@ export function useStats(): UseStatsResult {
       cancelled = true;
       if (timer.current) clearTimeout(timer.current);
     };
-  }, []);
+  }, [overlayKey]);
 
   return { stats, error, isOnline };
 }

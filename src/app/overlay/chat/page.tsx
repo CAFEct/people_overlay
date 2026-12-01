@@ -1,29 +1,24 @@
-"use client";
+import ChatOverlay from "@/components/overlay/ChatOverlay";
+import { getOverlaySettings } from "@/lib/overlay-settings";
 
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import OverlayShell from "@/components/overlay/OverlayShell";
-import ChatFrame from "@/components/overlay/ChatFrame";
-import { useChat } from "@/hooks/useChat";
+export const dynamic = "force-dynamic";
 
-function ChatOverlay() {
-  const params = useSearchParams();
-  const max = Number(params.get("max") ?? "12") || 12;
-  const { messages, isOnline } = useChat(Math.max(1, max));
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-  return (
-    <OverlayShell theme={params.get("theme")} scale={params.get("scale")}>
-      <div className="h-full w-full p-2">
-        <ChatFrame messages={messages} isOnline={isOnline} />
-      </div>
-    </OverlayShell>
-  );
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
 }
 
-export default function OverlayChatPage() {
+export default async function OverlayChatPage({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const settings = await getOverlaySettings();
+
   return (
-    <Suspense fallback={null}>
-      <ChatOverlay />
-    </Suspense>
+    <ChatOverlay
+      theme={first(sp.theme) ?? settings.theme ?? "amethyst"}
+      scale={Number(first(sp.scale) ?? settings.scale ?? 1) || 1}
+      max={Number(first(sp.max) ?? settings.max ?? 12) || 12}
+      overlayKey={first(sp.key)}
+    />
   );
 }

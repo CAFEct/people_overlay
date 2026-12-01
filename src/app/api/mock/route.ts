@@ -13,6 +13,7 @@
  */
 
 import { buildMockStats } from "../../../lib/mock-stats.ts";
+import { overlayKeyMatches } from "../../../lib/overlay-key.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,11 @@ function parseBool(raw: string | null): boolean {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const params = new URL(request.url).searchParams;
+  const url = new URL(request.url);
+  if (!overlayKeyMatches(url, request.headers)) {
+    return Response.json({ error: "Invalid overlay key." }, { status: 401, headers: NO_STORE });
+  }
+  const params = url.searchParams;
 
   const body = buildMockStats({
     small: parseBool(params.get("small")),

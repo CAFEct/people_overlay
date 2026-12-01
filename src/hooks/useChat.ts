@@ -17,7 +17,7 @@ interface UseChatResult {
  * Respects the pollingIntervalMillis returned by the API (pageToken pagination
  * is handled transparently), and keeps old messages on error.
  */
-export function useChat(max: number): UseChatResult {
+export function useChat(max: number, overlayKey?: string): UseChatResult {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState(true);
@@ -32,7 +32,9 @@ export function useChat(max: number): UseChatResult {
 
     async function tick() {
       try {
-        const url = pageToken.current ? `/api/chat?pageToken=${encodeURIComponent(pageToken.current)}` : "/api/chat";
+        const page = pageToken.current ? `pageToken=${encodeURIComponent(pageToken.current)}&` : "";
+        const key = overlayKey ? `key=${encodeURIComponent(overlayKey)}&` : "";
+        const url = `/api/chat?${page}${key}`.replace(/[?&]$/, "");
         const res = await fetch(url, { cache: "no-store" });
         const body = (await res.json()) as ChatResponse;
         if (cancelled) return;
@@ -73,7 +75,7 @@ export function useChat(max: number): UseChatResult {
       cancelled = true;
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [max]);
+  }, [max, overlayKey]);
 
   return { messages, error, isOnline };
 }

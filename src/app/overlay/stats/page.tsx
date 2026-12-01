@@ -1,36 +1,24 @@
-"use client";
+import StatsOverlay from "@/components/overlay/StatsOverlay";
+import { getOverlaySettings } from "@/lib/overlay-settings";
 
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import OverlayShell from "@/components/overlay/OverlayShell";
-import StatsBar from "@/components/overlay/StatsBar";
-import { useStats } from "@/hooks/useStats";
+export const dynamic = "force-dynamic";
 
-function StatsOverlay() {
-  const params = useSearchParams();
-  const { stats, isOnline } = useStats();
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-  const size = Number(params.get("size") ?? "30") || 30;
-
-  return (
-    <OverlayShell theme={params.get("theme")} scale={params.get("scale")}>
-      <div className="flex h-full w-full items-start p-2">
-        <StatsBar
-          likes={stats?.likes ?? null}
-          viewers={stats?.viewers ?? null}
-          subs={stats?.subs ?? null}
-          isOnline={isOnline}
-          size={size}
-        />
-      </div>
-    </OverlayShell>
-  );
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
 }
 
-export default function OverlayStatsPage() {
+export default async function OverlayStatsPage({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const settings = await getOverlaySettings();
+
   return (
-    <Suspense fallback={null}>
-      <StatsOverlay />
-    </Suspense>
+    <StatsOverlay
+      theme={first(sp.theme) ?? settings.theme ?? "amethyst"}
+      scale={Number(first(sp.scale) ?? settings.scale ?? 1) || 1}
+      size={Number(first(sp.size) ?? settings.size ?? 30) || 30}
+      overlayKey={first(sp.key)}
+    />
   );
 }

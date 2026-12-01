@@ -1,0 +1,8 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The client never touches Firestore: all reads/writes happen through
+    // route handlers using firebase-admin (which bypasses security rules).
+    allow read, write: if false;
+  }
+}

@@ -1,17 +1,22 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
-import { getMockStats } from "@/lib/mock";
+import { buildMockStats } from "@/lib/mock-stats";
 import { fetchStats } from "@/lib/youtube";
+import { checkOverlayKey } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "no-store" } as const;
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!checkOverlayKey(req)) {
+    return NextResponse.json({ error: "Invalid overlay key." }, { status: 401, headers: NO_STORE });
+  }
+
   const env = getEnv();
 
   if (env.mock) {
-    return NextResponse.json(getMockStats(), { headers: NO_STORE });
+    return NextResponse.json(buildMockStats(), { headers: NO_STORE });
   }
 
   if (!env.configured) {
@@ -22,7 +27,7 @@ export async function GET() {
   }
 
   try {
-    const stats = await fetchStats(env.apiKey, env.channelId, env.videoId);
+    const stats = await fetchStats();
     return NextResponse.json(stats, { headers: NO_STORE });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error fetching stats";

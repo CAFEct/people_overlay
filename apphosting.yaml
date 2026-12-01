@@ -1,0 +1,82 @@
+# Firebase App Hosting configuration.
+# Secrets must be created first:
+#   firebase apphosting:secrets:set YOUTUBE_API_KEY
+#   firebase apphosting:secrets:set GOOGLE_CLIENT_SECRET
+#   firebase apphosting:secrets:set TOKEN_ENCRYPTION_KEY
+#   firebase apphosting:secrets:set OVERLAY_SECRET
+runConfig:
+  minInstances: 0
+  maxInstances: 4
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  # --- Secrets (never inlined into client bundles) ---
+  - variable: YOUTUBE_API_KEY
+    secret: YOUTUBE_API_KEY
+    availability:
+      - RUNTIME
+  - variable: GOOGLE_CLIENT_SECRET
+    secret: GOOGLE_CLIENT_SECRET
+    availability:
+      - RUNTIME
+  - variable: TOKEN_ENCRYPTION_KEY
+    secret: TOKEN_ENCRYPTION_KEY
+    availability:
+      - RUNTIME
+  - variable: OVERLAY_SECRET
+    secret: OVERLAY_SECRET
+    availability:
+      - RUNTIME
+
+  # --- Plain config (not secret; set your values or override in the console) ---
+  - variable: GOOGLE_CLIENT_ID
+    value: ""
+    availability:
+      - RUNTIME
+  - variable: GOOGLE_REDIRECT_URI
+    value: ""
+    availability:
+      - RUNTIME
+  - variable: ADMIN_EMAIL
+    value: ""
+    availability:
+      - RUNTIME
+  - variable: ADMIN_UID
+    value: ""
+    availability:
+      - RUNTIME
+  - variable: YOUTUBE_CHANNEL_ID
+    value: ""
+    availability:
+      - RUNTIME
+  - variable: YOUTUBE_VIDEO_ID
+    value: ""
+    availability:
+      - RUNTIME
+
+  # --- Public Firebase client config (inlined into the client bundle at BUILD time) ---
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: ""
+    availability:
+      - BUILD
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: ""
+    availability:
+      - BUILD
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: ""
+    availability:
+      - BUILD
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: ""
+    availability:
+      - BUILD
+
+  # MOCK must never be true in production.
+  - variable: MOCK
+    value: "false"
+    availability:
+      - BUILD
+      - RUNTIME
