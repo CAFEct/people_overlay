@@ -101,6 +101,19 @@ body {
     0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
+/* Fixed-width number cell: constant width so the bar never resizes when
+   digits change or the k/m suffix appears/disappears. tabular-nums keeps
+   digit columns aligned; nowrap prevents wrapping; a small JS auto-fit
+   only shrinks the font if the text ever exceeds this width. */
+.num-fixed {
+  display: inline-block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  width: 4.5em;
+  /* never let content reflow siblings; shrink font instead (see AnimatedNumber) */
+  overflow: visible;
+}
+
 /* Glow pulse played once when a stat value changes (keyed remount restarts it). */
 @keyframes glow-pulse {
   0% {

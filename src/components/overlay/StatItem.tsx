@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import AnimatedNumber from "./AnimatedNumber";
+import { formatCount } from "@/lib/format-count";
 
 export type StatKind = "likes" | "viewers" | "subs";
 
@@ -17,12 +18,14 @@ interface StatItemProps {
   value: number | null;
   /** Font size of the number, px. Scales with the ?scale param upstream. */
   size?: number;
+  /** Formatter applied to the raw value on every animation frame. */
+  format?: (n: number) => string;
 }
 
 /**
  * One stat cell: PNG badge icon (CSS glyph fallback), label and animated value.
  */
-export default function StatItem({ kind, label, value, size = 30 }: StatItemProps) {
+export default function StatItem({ kind, label, value, size = 30, format }: StatItemProps) {
   const [assetFailed, setAssetFailed] = useState(false);
   const cfg = CONFIG[kind];
 
@@ -54,7 +57,7 @@ export default function StatItem({ kind, label, value, size = 30 }: StatItemProp
         <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-secondary)]">
           {label ?? cfg.label}
         </span>
-        <AnimatedNumber value={value} className="mt-1" />
+        <AnimatedNumber value={value} className="mt-1" format={format ?? formatCount} />
       </div>
     </div>
   );
