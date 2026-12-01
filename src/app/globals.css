@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@import "../styles/theme.css";
+
+/* OBS Browser Source renders over the stream: the page itself must be invisible. */
+html,
+body {
+  background: transparent !important;
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+}
+
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle noise texture overlaid on panels (pure CSS, no asset needed). */
+.noise-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--noise-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  border-radius: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+ * Panel language: dark gunmetal plate, silver beveled border, thin gold trim.
+ * PNG assets in /public/assets/overlay/ are layered on top of these fallbacks;
+ * if an asset is missing (404) the CSS below still looks right.
+ * ------------------------------------------------------------------------- */
+
+.panel {
+  position: relative;
+  background: var(--panel-bg);
+  border-radius: var(--plate-radius);
+  box-shadow:
+    inset 0 1px 0 var(--bevel-highlight),
+    inset 0 -1px 0 var(--bevel-shadow),
+    0 4px 18px rgba(0, 0, 0, 0.55),
+    0 0 22px var(--accent-glow);
+}
+
+/* Thin gold trim drawn just inside the silver border. */
+.panel-trim::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--border-gold-dim);
+  border-radius: calc(var(--plate-radius) - 2px);
+  pointer-events: none;
+}
+
+/* Ornate chat frame using 9-slice border-image.
+ * slice=28 + fill paints the PNG's middle as the panel background, so corners
+ * stay crisp at any size. When chat-frame.png is absent, the border-style /
+ * background fallbacks below take over. */
+.chat-frame {
+  border-style: solid;
+  border-color: #55566a;
+  border-image: url("/assets/overlay/chat-frame.png") 28 fill / 28px stretch;
+  background: var(--panel-bg);
+}
+
+/* Message plate: same 9-slice trick with a smaller slice. */
+.message-plate {
+  border-style: solid;
+  border-color: rgba(85, 86, 106, 0.55);
+  border-image: url("/assets/overlay/message-plate.png") 12 fill / 12px stretch;
+  background: var(--panel-bg-soft);
+}
+
+/* Stats bar: PNG stretched over the fallback gradient. */
+.stats-bar-bg {
+  background-image: url("/assets/overlay/stats-bar.png"), var(--panel-bg);
+  background-size: cover, cover;
+  background-position: center, center;
+}
+
+/* Divider inside the chat header. */
+.divider {
+  height: 6px;
+  background: center / contain no-repeat url("/assets/overlay/divider.png"),
+    linear-gradient(90deg, transparent, var(--border-gold-dim) 20%, var(--accent-glow) 50%, var(--border-gold-dim) 80%, transparent);
+}
+
+/* Typography */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+}
+
+.num-display {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 12px var(--accent-glow),
+    0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* Glow pulse played once when a stat value changes (keyed remount restarts it). */
+@keyframes glow-pulse {
+  0% {
+    text-shadow:
+      0 0 18px var(--accent-glow-strong),
+      0 0 34px var(--accent-glow-strong),
+      0 1px 2px rgba(0, 0, 0, 0.8);
+  }
+  100% {
+    text-shadow:
+      0 0 12px var(--accent-glow),
+      0 1px 2px rgba(0, 0, 0, 0.8);
+  }
+}
+
+.glow-pulse {
+  animation: glow-pulse 900ms ease-out;
+}
+
+/* Error / offline chip shown inside the bar */
+.offline-chip {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-gold-dim);
+  border-radius: 4px;
+  padding: 2px 8px;
+  background: var(--panel-inset);
+}
+
+/* Chat scroll area: fade old messages out at the top of the frame. */
+.chat-scroll {
+  mask-image: linear-gradient(180deg, transparent 0, black 26px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, black 26px);
+}

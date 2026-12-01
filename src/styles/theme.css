@@ -1,0 +1,71 @@
+/*
+ * Gothic Gem theme variables.
+ * Everything visual lives here so the overlay can be re-skinned by editing
+ * variables only. A page tag <div data-theme="amethyst"> selects the palette;
+ * unknown values fall back to :root (amethyst).
+ */
+
+:root,
+[data-theme="amethyst"] {
+  /* Panels */
+  --panel-bg: linear-gradient(180deg, rgba(24, 22, 33, 0.92), rgba(14, 13, 20, 0.94));
+  --panel-bg-soft: linear-gradient(180deg, rgba(32, 29, 44, 0.85), rgba(20, 18, 28, 0.9));
+  --panel-inset: rgba(9, 8, 13, 0.75);
+
+  /* Borders: silver bevel + thin gold trim */
+  --border-silver: linear-gradient(180deg, #8d8fa0 0%, #4b4c5c 45%, #75778a 100%);
+  --border-gold: #c9a24b;
+  --border-gold-dim: rgba(201, 162, 75, 0.45);
+  --bevel-highlight: rgba(255, 255, 255, 0.14);
+  --bevel-shadow: rgba(0, 0, 0, 0.6);
+
+  /* Accent: amethyst glow */
+  --accent: #8b5cf6;
+  --accent-soft: #a78bfa;
+  --accent-glow: rgba(139, 92, 246, 0.55);
+  --accent-glow-strong: rgba(167, 139, 250, 0.8);
+
+  /* Text */
+  --text-primary: #edeaf4;
+  --text-secondary: #a29db4;
+  --text-dim: #6f6a80;
+
+  /* Super chat */
+  --sc-bg: linear-gradient(180deg, rgba(201, 162, 75, 0.28), rgba(120, 90, 30, 0.22));
+  --sc-border: rgba(230, 195, 100, 0.85);
+  --sc-amount-bg: linear-gradient(180deg, #e7c768, #a97f2a);
+  --sc-amount-text: #241a05;
+
+  /* Badges */
+  --badge-member: #2dd4bf;
+  --badge-mod: #5eead4;
+  --badge-owner: #fbbf24;
+
+  /* Texture / misc */
+  --noise-opacity: 0.05;
+  --plate-radius: 6px;
+  --font-display: var(--font-cinzel), "Georgia", serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Ruby re-skin: only swap the accent hues */
+[data-theme="ruby"] {
+  --accent: #e11d48;
+  --accent-soft: #fb7185;
+  --accent-glow: rgba(225, 29, 72, 0.55);
+  --accent-glow-strong: rgba(251, 113, 133, 0.8);
+}
+
+[data-theme="emerald"] {
+  --accent: #10b981;
+  --accent-soft: #6ee7b7;
+  --accent-glow: rgba(16, 185, 129, 0.55);
+  --accent-glow-strong: rgba(110, 231, 183, 0.8);
+}
+
+[data-theme="sapphire"] {
+  --accent: #3b82f6;
+  --accent-soft: #93c5fd;
+  --accent-glow: rgba(59, 130, 246, 0.55);
+  --accent-glow-strong: rgba(147, 197, 253, 0.8);
+}
